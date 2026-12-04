@@ -537,6 +537,61 @@
     }
   }
 
+  // Supporting document access button.
+  &__document-view {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 6px;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+            background 0.15s ease,
+            border-color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: #93c5fd;
+      background: #dbeafe;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  // Document access loading indicator.
+  &__document-spinner {
+    animation: str-document-access-spin 0.8s linear infinite;
+  }
+
+  // Document-specific access error.
+  &__document-error {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
   // BantuanKu preliminary eligibility assessment.
   &__eligibility-result {
     display: flex;
@@ -990,6 +1045,21 @@
       padding: 9px 10px;
       font-size: 12px;
     }
+
+    &__record--document {
+      .application-details__record-heading {
+        flex-wrap: wrap;
+      }
+
+      .application-details__document-heading {
+        flex: 1 1 calc(100% - 42px);
+      }
+    }
+
+    &__document-view {
+      width: 100%;
+      min-height: 44px;
+    }
   }
 
   // Compact layout for shorter desktop viewports.
@@ -1074,5 +1144,25 @@
     &__update {
       transition: none;
     }
+  }
+}
+
+@keyframes str-document-access-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .application-details__document-spinner {
+    animation: none;
+  }
+
+  .application-details__document-view {
+    transition: none;
   }
 }

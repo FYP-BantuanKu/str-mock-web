@@ -32,6 +32,7 @@ export default function ApplicationDetailsPage({
   return (
       <div className="application-details-page">
         <ApplicationDetails
+            key={application.id}
             application={application}
             onBack={onBack}
             onUpdateStatus={handleOpenModal}

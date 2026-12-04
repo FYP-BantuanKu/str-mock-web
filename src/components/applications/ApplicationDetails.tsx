@@ -14,6 +14,9 @@ import {
 
 import { strApplicationDataSchema } from "../../../worker/schemas/applicationSchema";
 
+import { ExternalLink, LoaderCircle } from "lucide-react";
+import useSupportingDocumentAccess from "../../hooks/useSupportingDocumentAccess";
+
 type ApplicationDetailsProps = {
   application: Application;
   onBack: () => void;
@@ -43,6 +46,13 @@ export default function ApplicationDetails({
   onUpdateStatus,
 }: ApplicationDetailsProps) {
   const [activeTab, setActiveTab] = useState<ApplicationDetailsTab>("personal");
+
+  const {
+    loadingDocumentId,
+    isLoading: isDocumentAccessLoading,
+    error: documentAccessError,
+    handleViewDocument,
+  } = useSupportingDocumentAccess(application.id);
 
   const formatStatus = (status: string) => {
     return status
@@ -584,10 +594,10 @@ export default function ApplicationDetails({
                           ) : (
                               <>
                                 <p className="application-details__notice">
-                                  Only supporting document metadata is
-                                  available in the STR mock system.
-                                  Original files are not transferred or
-                                  stored in this application record.
+                                  Original supporting documents are securely stored
+                                  in BantuanKu. Authorised officers can request
+                                  temporary access to review the documents.
+                                  Original files are not stored in the STR mock system.
                                 </p>
 
                                 <div className="application-details__records">
@@ -614,7 +624,48 @@ export default function ApplicationDetails({
                                                   )}
                                                 </p>
                                               </div>
+
+                                              <button
+                                                  type="button"
+                                                  className="application-details__document-view"
+                                                  disabled={isDocumentAccessLoading}
+                                                  aria-busy={
+                                                      loadingDocumentId === document.documentId
+                                                  }
+                                                  aria-label={`View document: ${document.originalFilename}`}
+                                                  onClick={() => {
+                                                    void handleViewDocument(document.documentId);
+                                                  }}
+                                              >
+                                                {loadingDocumentId === document.documentId ? (
+                                                    <>
+                                                      <LoaderCircle
+                                                          size={15}
+                                                          className="application-details__document-spinner"
+                                                          aria-hidden="true"
+                                                      />
+                                                      <span>Opening...</span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                      <ExternalLink
+                                                          size={15}
+                                                          aria-hidden="true"
+                                                      />
+                                                      <span>View Document</span>
+                                                    </>
+                                                )}
+                                              </button>
                                             </div>
+
+                                            {documentAccessError?.documentId === document.documentId && (
+                                                <div
+                                                    className="application-details__document-error"
+                                                    role="alert"
+                                                >
+                                                  {documentAccessError.message}
+                                                </div>
+                                            )}
 
                                             {renderFields({
                                               documentId:
