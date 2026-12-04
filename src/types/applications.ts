@@ -10,6 +10,10 @@ import type {
   PreliminaryEligibilityStatus,
 } from "../../worker/schemas/applicationSchema";
 
+import type {
+  DocumentAccessResult,
+} from "../../worker/services/documentAccessService";
+
 export type Application = DbApplication;
 
 export type ApplicationStatus = StrApplicationStatus;
@@ -19,6 +23,7 @@ export type {
   SupportingDocumentData,
   PreliminaryEligibilityData,
   PreliminaryEligibilityStatus,
+  DocumentAccessResult,
 };
 
 export type ApplicationDetailsTab =
