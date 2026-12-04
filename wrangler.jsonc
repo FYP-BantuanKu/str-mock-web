@@ -9,6 +9,9 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  "vars": {
+    "DOCUMENT_ACCESS_URL": "https://ojmrskkmhofezyheidqy.supabase.co/functions/v1/get-supporting-document-access"
+  },
   "d1_databases": [
     {
       "binding": "str_mock_db",
