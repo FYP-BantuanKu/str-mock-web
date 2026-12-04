@@ -11,8 +11,23 @@ import {
 import {
   sendApplicationStatusWebhook,
 } from "../services/webhookService";
+import { z } from "zod";
+import {
+  DocumentAccessError,
+  requestSupportingDocumentAccess,
+} from "../services/documentAccessService";
 
 const admin = new Hono<AppEnv>();
+
+// Prevent caching of document access responses
+admin.use(
+    "/applications/:id/documents/:documentId/access",
+    async (c, next) => {
+      c.header("Cache-Control", "no-store");
+      await next();
+      c.header("Cache-Control", "no-store");
+    }
+);
 
 admin.use("/applications/*", adminAuth);
 admin.use("/applications", adminAuth);
@@ -157,5 +172,85 @@ admin.patch("/applications/:id/status", async (c) => {
     );
   }
 });
+
+// Request temporary access to a supporting document
+admin.post(
+    "/applications/:id/documents/:documentId/access",
+    async (c) => {
+      const applicationId = c.req.param("id");
+      const documentId = c.req.param("documentId");
+
+      const validation = z.object({
+        applicationId: z.uuid(),
+        documentId: z.uuid(),
+      }).safeParse({
+        applicationId,
+        documentId,
+      });
+
+      if (!validation.success) {
+        return c.json(
+            {
+              success: false,
+              message: "Invalid application or document ID",
+            },
+            400
+        );
+      }
+
+      try {
+        const application = await getAdminApplicationById(
+            c.env.str_mock_db,
+            applicationId
+        );
+
+        if (!application) {
+          return c.json(
+              {
+                success: false,
+                message: "Application not found",
+              },
+              404
+          );
+        }
+
+        const documentAccess =
+            await requestSupportingDocumentAccess(
+                c.env,
+                application,
+                documentId
+            );
+
+        return c.json({
+          success: true,
+          message: "Supporting document access granted",
+          data: documentAccess,
+        });
+
+      } catch (error) {
+        if (error instanceof DocumentAccessError) {
+          return c.json(
+              {
+                success: false,
+                message: error.message,
+              },
+              error.status
+          );
+        }
+
+        console.error(
+            "[STR Document Access] Unexpected request failure"
+        );
+
+        return c.json(
+            {
+              success: false,
+              message: "Failed to obtain supporting document access",
+            },
+            500
+        );
+      }
+    }
+);
 
 export default admin;
