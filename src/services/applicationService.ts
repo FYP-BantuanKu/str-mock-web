@@ -1,4 +1,4 @@
-import type { Application, ApplicationStatus } from "../types/applications.ts";
+import type { Application, ApplicationStatus, DocumentAccessResult } from "../types/applications.ts";
 
 const API_BASE_URL = "/api/v1/admin";
 
@@ -77,4 +77,23 @@ export async function updateApplicationStatus(
   );
 
   return parseResponse<Application>(response);
+}
+
+// Request temporary access to a supporting document
+export async function getSupportingDocumentAccess(
+    applicationId: string,
+    documentId: string,
+    signal?: AbortSignal
+): Promise<DocumentAccessResult> {
+  const response = await fetch(
+      `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(documentId)}/access`,
+      {
+        method: "POST",
+        credentials: "include",
+        cache: "no-store",
+        signal,
+      }
+  );
+
+  return parseResponse<DocumentAccessResult>(response);
 }
