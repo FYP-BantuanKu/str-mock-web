@@ -19,6 +19,8 @@ import {
 
 const admin = new Hono<AppEnv>();
 
+const DOCUMENT_ACCESS_RETRY_SECONDS = 60;
+
 // Prevent caching of document access responses
 admin.use(
     "/applications/:id/documents/:documentId/access",
@@ -177,6 +179,49 @@ admin.patch("/applications/:id/status", async (c) => {
 admin.post(
     "/applications/:id/documents/:documentId/access",
     async (c) => {
+      // Apply rate limiting before processing document requests
+      const clientIp =
+          c.req.header("CF-Connecting-IP") || "unknown";
+
+      try {
+        const { success: allowed } =
+            await c.env.STR_DOCUMENT_ACCESS_RATE_LIMITER.limit({
+              key: `document-access:${clientIp}`,
+            });
+
+        if (!allowed) {
+          c.header(
+              "Retry-After",
+              String(DOCUMENT_ACCESS_RETRY_SECONDS)
+          );
+
+          return c.json(
+              {
+                success: false,
+                message: "Too many document access requests. Please try again later.",
+              },
+              429
+          );
+        }
+      } catch {
+        console.error(
+            "[STR Document Access] Rate limiter unavailable"
+        );
+
+        c.header(
+            "Retry-After",
+            String(DOCUMENT_ACCESS_RETRY_SECONDS)
+        );
+
+        return c.json(
+            {
+              success: false,
+              message: "Document access is temporarily unavailable. Please try again later.",
+            },
+            503
+        );
+      }
+
       const applicationId = c.req.param("id");
       const documentId = c.req.param("documentId");
 
@@ -229,6 +274,13 @@ admin.post(
 
       } catch (error) {
         if (error instanceof DocumentAccessError) {
+          if (error.retryAfterSeconds !== undefined) {
+            c.header(
+                "Retry-After",
+                String(error.retryAfterSeconds)
+            );
+          }
+
           return c.json(
               {
                 success: false,
