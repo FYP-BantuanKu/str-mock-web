@@ -155,6 +155,11 @@ export default function useSupportingDocumentAccess(
                 "This document format is not supported.";
             break;
 
+          case 429:
+            message =
+                "Too many document access requests. Please wait a minute before trying again.";
+            break;
+
           case 503:
             message =
                 "Document access is temporarily unavailable. Please try again later.";
