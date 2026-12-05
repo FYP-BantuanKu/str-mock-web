@@ -7,6 +7,7 @@ import {
 
 const DOCUMENT_ACCESS_TIMEOUT_MS = 10000; // 10 seconds
 const DOCUMENT_ACCESS_SECRET_HEADER = "X-Document-Access-Secret";
+const DOCUMENT_ACCESS_RETRY_SECONDS = 60;
 
 const documentAccessResultSchema = z.object({
   documentId: z.uuid(),
@@ -29,17 +30,45 @@ export type DocumentAccessResult = z.infer<
     typeof documentAccessResultSchema
 >;
 
+type DocumentAccessErrorStatus =
+    404 | 422 | 429 | 502 | 503 | 504;
+
 export class DocumentAccessError extends Error {
-  public readonly status: 404 | 422 | 502 | 503 | 504;
+  public readonly status: DocumentAccessErrorStatus;
+  public readonly retryAfterSeconds?: number;
 
   constructor(
-      status: 404 | 422 | 502 | 503 | 504,
-      message: string
+      status: DocumentAccessErrorStatus,
+      message: string,
+      retryAfterSeconds?: number
   ) {
     super(message);
     this.name = "DocumentAccessError";
     this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+// Validate the retry duration
+function getRetryAfterSeconds(
+    response: Response
+): number {
+  const value = response.headers.get("Retry-After")?.trim();
+
+  if (!value || !/^\d+$/.test(value)) {
+    return DOCUMENT_ACCESS_RETRY_SECONDS;
+  }
+
+  const seconds = Number(value);
+
+  if (
+      !Number.isSafeInteger(seconds) ||
+      seconds <= 0
+  ) {
+    return DOCUMENT_ACCESS_RETRY_SECONDS;
+  }
+
+  return seconds;
 }
 
 // Verify that the document belongs to the submitted application
@@ -164,13 +193,19 @@ export async function requestSupportingDocumentAccess(
         );
       }
 
-      if (
-          response.status === 429 ||
-          response.status === 503
-      ) {
+      if (response.status === 429) {
+        throw new DocumentAccessError(
+            429,
+            "Too many document access requests. Please try again later.",
+            getRetryAfterSeconds(response)
+        );
+      }
+
+      if (response.status === 503) {
         throw new DocumentAccessError(
             503,
-            "Document access is temporarily unavailable"
+            "Document access is temporarily unavailable",
+            getRetryAfterSeconds(response)
         );
       }
 
