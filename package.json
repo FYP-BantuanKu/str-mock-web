@@ -6,9 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "typecheck:worker": "tsc --noEmit -p tsconfig.worker.json",
     "lint": "eslint .",
     "preview": "vite preview",
     "dev:api": "wrangler dev",
+    "dev:worker:test": "wrangler dev --config wrangler.test.jsonc --local --port 8788 --persist-to .wrangler/test-state --env-file .dev.vars.test",
+    "db:migrate:test": "wrangler d1 migrations apply str-mock-db-test --config wrangler.test.jsonc --local --persist-to .wrangler/test-state",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:documents:service": "node --test tests/documentAccessService.test.mjs",
+    "test:documents:api": "node --test tests/documentAccess.test.mjs",
     "deploy:api": "wrangler deploy",
     "deploy": "npm run build && wrangler deploy",
     "tail:api": "wrangler tail"
