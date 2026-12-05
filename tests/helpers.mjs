@@ -133,14 +133,38 @@ export async function getAdminApplication(
     applicationId,
     options = {}
 ) {
-    return apiRequest(
-        `/admin/applications/${encodeURIComponent(applicationId)}`,
+    const response = await apiRequest(
+        "/admin/applications",
         {
             ...options,
             method: "GET",
             admin: true,
         }
     );
+
+    const result = assertSuccessResponse(response);
+
+    assert.ok(
+        Array.isArray(result.data),
+        "Expected an application list"
+    );
+
+    const application = result.data.find(
+        (item) => item.id === applicationId
+    );
+
+    assert.ok(
+        application,
+        `Application ${applicationId} not found`
+    );
+
+    return {
+        ...response,
+        data: {
+            ...result,
+            data: application,
+        },
+    };
 }
 
 // Request supporting document access
