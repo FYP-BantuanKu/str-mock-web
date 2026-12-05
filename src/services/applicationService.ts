@@ -46,19 +46,19 @@ export async function getApplications(): Promise<Application[]> {
   return parseResponse<Application[]>(response);
 }
 
-export async function getApplicationById(
-    applicationId: string
-): Promise<Application> {
-  const response = await fetch(
-      `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}`,
-      {
-        method: "GET",
-        credentials: "include",
-      }
-  );
-
-  return parseResponse<Application>(response);
-}
+// export async function getApplicationById(
+//     applicationId: string
+// ): Promise<Application> {
+//   const response = await fetch(
+//       `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}`,
+//       {
+//         method: "GET",
+//         credentials: "include",
+//       }
+//   );
+//
+//   return parseResponse<Application>(response);
+// }
 
 export async function updateApplicationStatus(
     applicationId: string,
