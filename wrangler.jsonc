@@ -37,6 +37,14 @@
         "limit": 5,
         "period": 60
       }
+    },
+    {
+      "name": "STR_DOCUMENT_ACCESS_RATE_LIMITER",
+      "namespace_id": "2003",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
     }
   ]
 }
