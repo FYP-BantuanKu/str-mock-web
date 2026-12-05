@@ -9,6 +9,7 @@ export type AppEnv = {
     ADMIN_PASSWORD: string;
     STR_ELIGIBILITY_RATE_LIMITER: RateLimit;
     STR_ADMIN_LOGIN_RATE_LIMITER: RateLimit;
+    STR_DOCUMENT_ACCESS_RATE_LIMITER: RateLimit;
     BANTUANKU_WEBHOOK_URL: string;
     STR_WEBHOOK_SECRET: string;
     DOCUMENT_ACCESS_URL: string;
