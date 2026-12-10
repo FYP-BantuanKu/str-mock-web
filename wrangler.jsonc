@@ -45,6 +45,14 @@
         "limit": 20,
         "period": 60
       }
+    },
+    {
+      "name": "STR_PROGRAM_DETAILS_RATE_LIMITER",
+      "namespace_id": "2004",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
     }
   ]
 }
