@@ -53,7 +53,7 @@ app.route("/api/v1/admin", admin);
 // Admin authentication endpoints
 app.route("/api/v1/admin/auth", adminAuth);
 
-// Eligibility criteria endpoints
+// Public program information and eligibility criteria endpoints
 app.route("/api/v1/programs", programs);
 
 export default app;
